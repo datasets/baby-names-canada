@@ -1,0 +1,16 @@
+{
+  "productId": "17100147",
+  "title": "First names at birth by sex at birth, selected indicators",
+  "start": "1991-01-01",
+  "end": "2025-01-01",
+  "released": "2026-09-23T08:30",
+  "rows": 4302270,
+  "notes": [
+    "Sources: Statistics Canada, Canadian Vital Statistics, Birth Database (CVSB) and <a href=\"https://www.donneesquebec.ca/recherche/showcase/banque-de-prenoms\" rel=\"external noopener noreferrer\" target=\"_blank\">Retraite Québec (opens new window)</a> (available in French only).",
+    "Birth data from the most recent year are considered preliminary and data from previous years may have been revised.",
+    "The data in this table are an aggregate of provincial and territorial information. For Quebec, information on names comes from Retraite Québec's List of Baby Names, which includes all children born in a given year who were eligible for family benefits in the province. In this data source, any first name frequency from 1 to 4 has been replaced with the symbol \"<5.\" In these cases, the frequency was imputed to a random number from 1 to 4 and added to the count observed in the other provinces or territories.",
+    "The first name is the name which appears first in the full given name taken from the data sources. Missing first names, those composed of a single letter and those with a frequency of less than 5 are excluded. In the source data, names are presented in a format in which an accented letter is replaced with the unaccented version of the letter. First names which include a hyphen are kept in full.",
+    "For each combination of year and sex at birth, names with a rank value of 1 were the most frequently recorded name at birth.",
+    "The value \"..\" means the first name is absent for a given year or sex at birth or suppressed for privacy reasons if the frequency was less than 5."
+  ]
+}

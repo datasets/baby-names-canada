@@ -1,0 +1,137 @@
+{
+  "name": "baby-names-canada",
+  "title": "Baby Names in Canada",
+  "description": "Canada's favourite baby names are no longer so common: Jessica, the top girls' name of 1991, went to more than 5,000 babies, while Charlotte topped 2025 with about 1,500. How many girls and boys got each first name every year since 1991, for names given to at least five, from Statistics Canada.",
+  "status": "monitored",
+  "keywords": ["baby names Canada", "most popular baby names in Canada", "popular girls names", "popular boys names", "first names by year", "baby name rankings", "Canadian baby names 2025", "Statistics Canada baby names"],
+  "homepage": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014701",
+  "licenses": [{ "name": "Statistics Canada Open Licence", "path": "https://www.statcan.gc.ca/en/terms-conditions/open-licence" }],
+  "sources": [{ "title": "Statistics Canada, First names at birth by sex at birth (table 17-10-0147)", "path": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710014701" }],
+  "upkeep": {
+    "mode": "living", "refresh": "monthly", "workflow": ".github/workflows/update.yml", "maxLagDays": 460,
+    "gate": {
+      "dateField": "year",
+      "resources": {
+        "data/by-year.csv": { "minRows": 70, "key": ["year", "sex"], "maxKeyLoss": 0 },
+        "data/latest-top-ten.csv": { "minRows": 20, "key": ["year", "sex", "name"], "maxKeyLoss": 1 },
+        "data/number-one-names.csv": { "minRows": 450, "key": ["year", "sex", "name"], "maxKeyLoss": 0.1 },
+        "data/names.csv": { "minRows": 210000, "key": ["year", "sex", "name"], "maxKeyLoss": 0.02 }
+      }
+    }
+  },
+  "resources": [
+    {
+      "name": "by-year", "path": "data/by-year.csv", "title": "Top name each year, and how common it was", "mediatype": "text/csv",
+      "schema": {
+        "fields": [
+          { "name": "year", "type": "year", "description": "Year of birth" },
+          { "name": "sex", "type": "string", "description": "Sex at birth: female or male" },
+          { "name": "top_name", "type": "string", "description": "The name given to the most babies" },
+          { "name": "top_name_count", "type": "integer", "description": "Babies given that name" },
+          { "name": "top_ten_share_percent", "type": "number", "description": "Babies given one of the ten most common names, as a percentage of babies_listed" },
+          { "name": "names_listed", "type": "integer", "description": "Different names given to at least five babies of that sex" },
+          { "name": "babies_listed", "type": "integer", "description": "Babies with one of those names. Not all births: see Caveats" }
+        ],
+        "primaryKey": ["year", "sex"]
+      }
+    },
+    {
+      "name": "latest-top-ten", "path": "data/latest-top-ten.csv", "title": "The top ten girls' and boys' names in the latest year", "mediatype": "text/csv",
+      "schema": {
+        "fields": [
+          { "name": "year", "type": "year", "description": "The latest year of birth" },
+          { "name": "sex", "type": "string", "description": "Sex at birth: female or male" },
+          { "name": "rank", "type": "integer", "description": "Place among names for that sex; 1 is the most common" },
+          { "name": "name", "type": "string", "description": "First name. A name in both top tens would carry (girls) or (boys)" },
+          { "name": "count", "type": "integer", "description": "Babies given the name" },
+          { "name": "count_ten_years_earlier", "type": "integer", "description": "Babies given the name ten years before; empty if fewer than five" }
+        ],
+        "primaryKey": ["year", "sex", "name"]
+      }
+    },
+    {
+      "name": "number-one-names", "path": "data/number-one-names.csv", "title": "Every name that has been number one, year by year", "mediatype": "text/csv",
+      "schema": {
+        "fields": [
+          { "name": "year", "type": "year", "description": "Year of birth" },
+          { "name": "sex", "type": "string", "description": "Sex at birth: female or male" },
+          { "name": "name", "type": "string", "description": "First name" },
+          { "name": "count", "type": "integer", "description": "Babies given the name; empty if fewer than five" },
+          { "name": "rank", "type": "integer", "description": "Place among names for that sex; empty if fewer than five" }
+        ],
+        "primaryKey": ["year", "sex", "name"]
+      }
+    },
+    {
+      "name": "names", "path": "data/names.csv", "title": "Every listed name, by year and sex", "mediatype": "text/csv",
+      "schema": {
+        "fields": [
+          { "name": "year", "type": "year", "description": "Year of birth" },
+          { "name": "sex", "type": "string", "description": "Sex at birth: female or male" },
+          { "name": "rank", "type": "integer", "description": "Place among names for that sex and year; equal counts share a rank" },
+          { "name": "name", "type": "string", "description": "First name, without accents. The source prints names in capitals; here each part starts with one" },
+          { "name": "count", "type": "integer", "description": "Babies given the name; five or more" },
+          { "name": "share_of_listed_percent", "type": "number", "description": "The count as a percentage of all babies of that sex with a listed name that year, not of all births" }
+        ],
+        "primaryKey": ["year", "sex", "name"]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "top-name-count",
+      "title": "The top girls' name went to more than 5,000 babies in 1991 and about 1,500 in 2025",
+      "description": "How many babies got the most common girls' name and the most common boys' name each year. Jessica had 5,269 girls in 1991 and Michael 5,296 boys. In 2025 Charlotte came first with 1,502 and Noah with 2,190. Most of the fall came in the 1990s, and births fell far less, by 7 to 8% over the whole period.",
+      "resourceName": "by-year",
+      "specType": "plot",
+      "spec": {
+        "height": 400,
+        "x": { "label": null, "tickFormat": "d" },
+        "y": { "label": "Babies given the year's top name", "tickFormat": ",d", "domain": [0, 6000] },
+        "marks": [
+          { "type": "line", "x": "year", "y": "top_name_count", "stroke": "#8b929d", "filter": { "field": "sex", "eq": "male" } },
+          { "type": "line", "x": "year", "y": "top_name_count", "stroke": "#111827", "filter": { "field": "sex", "eq": "female" } },
+          { "type": "text", "x": "year", "y": "value", "text": "label", "dx": 8, "dy": -6, "textAnchor": "start", "staticData": [{ "year": 1991, "value": 5296, "label": "1991: Michael and Jessica, 5,300 each" }] },
+          { "type": "text", "x": "year", "y": "value", "text": "label", "dy": -20, "textAnchor": "end", "stroke": "#6b7280", "staticData": [{ "year": 2025, "value": 2350, "label": "Boys: Noah, 2,190" }] },
+          { "type": "text", "x": "year", "y": "value", "text": "label", "dy": 20, "textAnchor": "end", "staticData": [{ "year": 2025, "value": 1502, "label": "Girls: Charlotte, 1,502" }] }
+        ]
+      }
+    },
+    {
+      "name": "latest-top-ten",
+      "title": "Noah was Canada's most common baby name in 2025, given to about 2,200 boys",
+      "description": "The ten most common names for girls (black) and boys (grey) in 2025. Noah led with 2,190, then came Theodore with 1,629 and Liam with 1,568. Charlotte, first among girls, had 1,502, just ahead of Olivia with 1,445.",
+      "resourceName": "latest-top-ten",
+      "specType": "plot",
+      "spec": {
+        "height": 540,
+        "marginLeft": 90,
+        "x": { "label": "Babies, 2025 (girls black, boys grey)", "tickFormat": ",d", "domain": [0, 2700] },
+        "y": { "label": null, "grid": false },
+        "marks": [
+          { "type": "barX", "x": "count", "y": "name", "fill": "#8b929d", "sort": "count" },
+          { "type": "barX", "x": "count", "y": "name", "fill": "#111827", "filter": { "field": "sex", "eq": "female" } },
+          { "type": "text", "x": "count", "y": "name", "text": "count", "dx": 6, "textAnchor": "start" }
+        ]
+      }
+    },
+    {
+      "name": "olivia-and-charlotte",
+      "title": "Charlotte became the top girls' name in 2025 after Olivia fell by two-fifths from its 2016 peak",
+      "description": "Girls named Olivia and Charlotte each year. Olivia peaked at 2,416 in 2016 and fell to 1,445 in 2025. Charlotte took first place with 1,502, fewer than the 1,786 it had in 2019, when it came second.",
+      "resourceName": "number-one-names",
+      "specType": "plot",
+      "spec": {
+        "height": 380,
+        "x": { "label": null, "tickFormat": "d" },
+        "y": { "label": "Girls given the name", "tickFormat": ",d", "domain": [0, 3000] },
+        "marks": [
+          { "type": "line", "x": "year", "y": "count", "stroke": "#8b929d", "filter": { "field": "name", "eq": "Olivia" } },
+          { "type": "line", "x": "year", "y": "count", "stroke": "#111827", "filter": { "field": "name", "eq": "Charlotte" } },
+          { "type": "text", "x": "year", "y": "value", "text": "label", "dy": -14, "stroke": "#6b7280", "staticData": [{ "year": 2014, "value": 2416, "label": "Olivia: 2,416 in 2016" }] },
+          { "type": "text", "x": "year", "y": "value", "text": "label", "dy": 0, "textAnchor": "end", "staticData": [{ "year": 2025, "value": 950, "label": "Charlotte: 1,502" }] }
+        ]
+      }
+    }
+  ]
+}
